@@ -58,7 +58,7 @@ select{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--
 .status ul{margin:6px 0 0;padding-left:18px}
 .name a{color:inherit;text-decoration:none}
 .name a:hover{text-decoration:underline}
-.more{display:block;margin:0 auto 28px;font:inherit;font-weight:600;padding:12px 22px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.more{display:block;overflow-anchor:none;touch-action:manipulation;margin:0 auto 28px;font:inherit;font-weight:600;padding:12px 22px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .status li{margin-block:2px}
 .add{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin-block:4px 10px}
 .add summary{cursor:pointer;font-weight:600}
@@ -80,7 +80,7 @@ select{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--
 .card.hit{outline:3px solid var(--sale);outline-offset:-1px}
 .hitbadge{color:var(--sale);font-weight:700}
 .del{font:inherit;font-size:12px;border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0}
-@media (max-width:520px){.price{font-size:34px}.grid{grid-template-columns:1fr 1fr;gap:10px}.name{font-size:14px}}
+@media (max-width:520px){#stores{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;scrollbar-width:thin}#stores .chip{flex:0 0 auto}.price{font-size:34px}.grid{grid-template-columns:1fr 1fr;gap:10px}.name{font-size:14px}}
 @media (max-width:360px){.grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:no-preference){.card{transition:transform .12s}.card:hover{transform:translateY(-2px)}}
 </style>
@@ -303,7 +303,15 @@ function renderSources() {
   $("storeList").innerHTML = stores.map(s => `<option value="${esc(s)}">`).join("");
 }
 function refresh() { recount(); renderStores(); renderCats(); renderSources(); renderWatches(); render(); }
-$("more").addEventListener("click", () => { state.limit += PAGE; render(); });
+// Show the next page and bring its first new offer into view just below the sticky filter shelf,
+// so the new offers are visible right away (on phones the shelf used to cover the button and the new rows).
+$("more").addEventListener("click", () => {
+  const from = state.limit; state.limit += PAGE; render();
+  const first = grid.children[from];
+  if (!first) return;
+  first.style.scrollMarginTop = (document.querySelector(".shelf").offsetHeight + 12) + "px";
+  first.scrollIntoView({block: "start"});
+});
 $("q").addEventListener("input", e => { state.q = e.target.value; state.limit = PAGE; render(); });
 $("sort").value = state.sort;
 $("sort").addEventListener("change", e => { state.sort = e.target.value; state.limit = PAGE; save(); render(); });
